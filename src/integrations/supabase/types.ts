@@ -14,16 +14,804 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      admin_settings: {
+        Row: {
+          id: number
+          max_px_per_redemption_millipx: number
+          min_redemption_px_millipx: number
+          referral_claim_window_days: number
+          referral_reward_minutes: number
+          store_credit_liability_limit_paise: number
+          updated_at: string
+          welcome_bonus_minutes: number
+        }
+        Insert: {
+          id?: number
+          max_px_per_redemption_millipx?: number
+          min_redemption_px_millipx?: number
+          referral_claim_window_days?: number
+          referral_reward_minutes?: number
+          store_credit_liability_limit_paise?: number
+          updated_at?: string
+          welcome_bonus_minutes?: number
+        }
+        Update: {
+          id?: number
+          max_px_per_redemption_millipx?: number
+          min_redemption_px_millipx?: number
+          referral_claim_window_days?: number
+          referral_reward_minutes?: number
+          store_credit_liability_limit_paise?: number
+          updated_at?: string
+          welcome_bonus_minutes?: number
+        }
+        Relationships: []
+      }
+      audit_logs: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          details: Json
+          event_type: string
+          id: string
+          severity: string
+        }
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          details?: Json
+          event_type: string
+          id?: string
+          severity?: string
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          details?: Json
+          event_type?: string
+          id?: string
+          severity?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_logs_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gaming_credit_ledger: {
+        Row: {
+          amount_minutes: number
+          balance_after_minutes: number
+          created_at: string
+          entry_type: string
+          id: number
+          reference_id: string | null
+          user_id: string
+        }
+        Insert: {
+          amount_minutes: number
+          balance_after_minutes: number
+          created_at?: string
+          entry_type: string
+          id?: never
+          reference_id?: string | null
+          user_id: string
+        }
+        Update: {
+          amount_minutes?: number
+          balance_after_minutes?: number
+          created_at?: string
+          entry_type?: string
+          id?: never
+          reference_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gaming_credit_ledger_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gaming_credit_wallets: {
+        Row: {
+          balance_minutes: number
+          total_earned_minutes: number
+          total_used_minutes: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          balance_minutes?: number
+          total_earned_minutes?: number
+          total_used_minutes?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          balance_minutes?: number
+          total_earned_minutes?: number
+          total_used_minutes?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gaming_credit_wallets_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mining_sessions: {
+        Row: {
+          claimed_at: string | null
+          deadline_at: string
+          earned_millipx: number
+          earned_minutes: number
+          id: string
+          max_session_minutes: number
+          network_version: string
+          rate_millipx_per_hour: number
+          started_at: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          claimed_at?: string | null
+          deadline_at: string
+          earned_millipx?: number
+          earned_minutes?: number
+          id?: string
+          max_session_minutes: number
+          network_version: string
+          rate_millipx_per_hour: number
+          started_at?: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          claimed_at?: string | null
+          deadline_at?: string
+          earned_millipx?: number
+          earned_minutes?: number
+          id?: string
+          max_session_minutes?: number
+          network_version?: string
+          rate_millipx_per_hour?: number
+          started_at?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mining_sessions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      network_config: {
+        Row: {
+          activated_at: string
+          cooldown_minutes: number
+          daily_cap_minutes: number
+          id: number
+          max_session_minutes: number
+          mining_rate_millipx_per_hour: number
+          network_version: string
+          tagline: string
+          terms_version: string
+        }
+        Insert: {
+          activated_at?: string
+          cooldown_minutes?: number
+          daily_cap_minutes?: number
+          id?: number
+          max_session_minutes?: number
+          mining_rate_millipx_per_hour?: number
+          network_version?: string
+          tagline?: string
+          terms_version?: string
+        }
+        Update: {
+          activated_at?: string
+          cooldown_minutes?: number
+          daily_cap_minutes?: number
+          id?: number
+          max_session_minutes?: number
+          mining_rate_millipx_per_hour?: number
+          network_version?: string
+          tagline?: string
+          terms_version?: string
+        }
+        Relationships: []
+      }
+      price_history: {
+        Row: {
+          admin_id: string
+          created_at: string
+          effective_at: string
+          id: string
+          new_price_paise: number
+          note: string | null
+          previous_price_paise: number | null
+        }
+        Insert: {
+          admin_id: string
+          created_at?: string
+          effective_at: string
+          id?: string
+          new_price_paise: number
+          note?: string | null
+          previous_price_paise?: number | null
+        }
+        Update: {
+          admin_id?: string
+          created_at?: string
+          effective_at?: string
+          id?: string
+          new_price_paise?: number
+          note?: string | null
+          previous_price_paise?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "price_history_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          deletion_requested_at: string | null
+          display_name: string | null
+          email: string | null
+          id: string
+          notification_prefs: Json
+          referral_code: string
+          referred_at: string | null
+          referred_by: string | null
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          deletion_requested_at?: string | null
+          display_name?: string | null
+          email?: string | null
+          id: string
+          notification_prefs?: Json
+          referral_code: string
+          referred_at?: string | null
+          referred_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          deletion_requested_at?: string | null
+          display_name?: string | null
+          email?: string | null
+          id?: string
+          notification_prefs?: Json
+          referral_code?: string
+          referred_at?: string | null
+          referred_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_referred_by_fkey"
+            columns: ["referred_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      purchase_items: {
+        Row: {
+          description: string
+          id: string
+          line_total_paise: number
+          purchase_id: string
+          quantity: number
+          reward_id: string | null
+          unit_price_paise: number
+        }
+        Insert: {
+          description: string
+          id?: string
+          line_total_paise: number
+          purchase_id: string
+          quantity: number
+          reward_id?: string | null
+          unit_price_paise: number
+        }
+        Update: {
+          description?: string
+          id?: string
+          line_total_paise?: number
+          purchase_id?: string
+          quantity?: number
+          reward_id?: string | null
+          unit_price_paise?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_items_purchase_id_fkey"
+            columns: ["purchase_id"]
+            isOneToOne: false
+            referencedRelation: "purchases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_items_reward_id_fkey"
+            columns: ["reward_id"]
+            isOneToOne: false
+            referencedRelation: "rewards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      purchases: {
+        Row: {
+          created_at: string
+          id: string
+          idempotency_key: string | null
+          payment_method: string
+          receipt_no: string
+          refunded_at: string | null
+          served_by: string | null
+          status: string
+          total_paise: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          idempotency_key?: string | null
+          payment_method?: string
+          receipt_no: string
+          refunded_at?: string | null
+          served_by?: string | null
+          status?: string
+          total_paise: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          idempotency_key?: string | null
+          payment_method?: string
+          receipt_no?: string
+          refunded_at?: string | null
+          served_by?: string | null
+          status?: string
+          total_paise?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchases_served_by_fkey"
+            columns: ["served_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchases_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      px_ledger: {
+        Row: {
+          amount_millipx: number
+          balance_after_millipx: number
+          created_at: string
+          entry_type: string
+          id: number
+          idempotency_key: string | null
+          reference_id: string | null
+          user_id: string
+        }
+        Insert: {
+          amount_millipx: number
+          balance_after_millipx: number
+          created_at?: string
+          entry_type: string
+          id?: never
+          idempotency_key?: string | null
+          reference_id?: string | null
+          user_id: string
+        }
+        Update: {
+          amount_millipx?: number
+          balance_after_millipx?: number
+          created_at?: string
+          entry_type?: string
+          id?: never
+          idempotency_key?: string | null
+          reference_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "px_ledger_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      px_wallets: {
+        Row: {
+          balance_millipx: number
+          total_earned_millipx: number
+          total_redeemed_millipx: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          balance_millipx?: number
+          total_earned_millipx?: number
+          total_redeemed_millipx?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          balance_millipx?: number
+          total_earned_millipx?: number
+          total_redeemed_millipx?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "px_wallets_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      redemption_receipts: {
+        Row: {
+          created_at: string
+          credit_issued_paise: number
+          id: string
+          idempotency_key: string | null
+          price_paise_per_px: number
+          price_snapshot: Json
+          px_amount_millipx: number
+          receipt_no: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          credit_issued_paise: number
+          id?: string
+          idempotency_key?: string | null
+          price_paise_per_px: number
+          price_snapshot: Json
+          px_amount_millipx: number
+          receipt_no: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          credit_issued_paise?: number
+          id?: string
+          idempotency_key?: string | null
+          price_paise_per_px?: number
+          price_snapshot?: Json
+          px_amount_millipx?: number
+          receipt_no?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "redemption_receipts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      referrals: {
+        Row: {
+          code_used: string
+          created_at: string
+          id: string
+          notes: string | null
+          referee_id: string
+          referrer_id: string
+          reward_granted_at: string | null
+          status: string
+          verified_at: string | null
+          verified_by: string | null
+        }
+        Insert: {
+          code_used: string
+          created_at?: string
+          id?: string
+          notes?: string | null
+          referee_id: string
+          referrer_id: string
+          reward_granted_at?: string | null
+          status?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          code_used?: string
+          created_at?: string
+          id?: string
+          notes?: string | null
+          referee_id?: string
+          referrer_id?: string
+          reward_granted_at?: string | null
+          status?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referrals_referee_id_fkey"
+            columns: ["referee_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "referrals_referrer_id_fkey"
+            columns: ["referrer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "referrals_verified_by_fkey"
+            columns: ["verified_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rewards: {
+        Row: {
+          category: string
+          created_at: string
+          description: string
+          id: string
+          is_active: boolean
+          payment_type: string
+          price_paise: number | null
+          px_price_millipx: number | null
+          stock: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          description?: string
+          id?: string
+          is_active?: boolean
+          payment_type: string
+          price_paise?: number | null
+          px_price_millipx?: number | null
+          stock?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string
+          id?: string
+          is_active?: boolean
+          payment_type?: string
+          price_paise?: number | null
+          px_price_millipx?: number | null
+          stock?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      staff_actions: {
+        Row: {
+          action: string
+          actor_id: string
+          after_value: Json | null
+          before_value: Json | null
+          created_at: string
+          id: string
+          note: string | null
+          target_id: string | null
+          target_type: string
+        }
+        Insert: {
+          action: string
+          actor_id: string
+          after_value?: Json | null
+          before_value?: Json | null
+          created_at?: string
+          id?: string
+          note?: string | null
+          target_id?: string | null
+          target_type: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          after_value?: Json | null
+          before_value?: Json | null
+          created_at?: string
+          id?: string
+          note?: string | null
+          target_id?: string | null
+          target_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_actions_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      store_credit_ledger: {
+        Row: {
+          amount_paise: number
+          balance_after_paise: number
+          created_at: string
+          description: string | null
+          entry_type: string
+          id: number
+          idempotency_key: string | null
+          reference_id: string | null
+          user_id: string
+        }
+        Insert: {
+          amount_paise: number
+          balance_after_paise: number
+          created_at?: string
+          description?: string | null
+          entry_type: string
+          id?: never
+          idempotency_key?: string | null
+          reference_id?: string | null
+          user_id: string
+        }
+        Update: {
+          amount_paise?: number
+          balance_after_paise?: number
+          created_at?: string
+          description?: string | null
+          entry_type?: string
+          id?: never
+          idempotency_key?: string | null
+          reference_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_credit_ledger_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      store_credit_wallets: {
+        Row: {
+          balance_paise: number
+          total_issued_paise: number
+          total_spent_paise: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          balance_paise?: number
+          total_issued_paise?: number
+          total_spent_paise?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          balance_paise?: number
+          total_issued_paise?: number
+          total_spent_paise?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_credit_wallets_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          granted_by: string | null
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          granted_by?: string | null
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          granted_by?: string | null
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
-      [_ in never]: never
+      current_px_price: {
+        Row: {
+          effective_at: string | null
+          price_paise_per_px: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_admin: { Args: never; Returns: boolean }
+      is_staff_member: { Args: never; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "staff" | "moderator" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +938,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "staff", "moderator", "user"],
+    },
   },
 } as const
