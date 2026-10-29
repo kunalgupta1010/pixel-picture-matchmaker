@@ -800,6 +800,118 @@ export type Database = {
       }
     }
     Functions: {
+      admin_update_settings: {
+        Args: {
+          p_max_px_per_redemption_millipx?: number
+          p_min_redemption_px_millipx?: number
+          p_referral_claim_window_days?: number
+          p_referral_reward_minutes?: number
+          p_store_credit_liability_limit_paise?: number
+          p_welcome_bonus_minutes?: number
+        }
+        Returns: {
+          id: number
+          max_px_per_redemption_millipx: number
+          min_redemption_px_millipx: number
+          referral_claim_window_days: number
+          referral_reward_minutes: number
+          store_credit_liability_limit_paise: number
+          updated_at: string
+          welcome_bonus_minutes: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "admin_settings"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      admin_upsert_reward: {
+        Args: {
+          p_category?: string
+          p_description?: string
+          p_is_active?: boolean
+          p_payment_type?: string
+          p_price_paise?: number
+          p_px_price_millipx?: number
+          p_reward_id?: string
+          p_stock?: number
+          p_title?: string
+        }
+        Returns: {
+          category: string
+          created_at: string
+          description: string
+          id: string
+          is_active: boolean
+          payment_type: string
+          price_paise: number | null
+          px_price_millipx: number | null
+          stock: number
+          title: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "rewards"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      cancel_account_deletion: { Args: never; Returns: undefined }
+      claim_mining_session: {
+        Args: never
+        Returns: {
+          claimed_at: string | null
+          deadline_at: string
+          earned_millipx: number
+          earned_minutes: number
+          id: string
+          max_session_minutes: number
+          network_version: string
+          rate_millipx_per_hour: number
+          started_at: string
+          status: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "mining_sessions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      claim_referral: {
+        Args: { p_code: string }
+        Returns: {
+          code_used: string
+          created_at: string
+          id: string
+          notes: string | null
+          referee_id: string
+          referrer_id: string
+          reward_granted_at: string | null
+          status: string
+          verified_at: string | null
+          verified_by: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "referrals"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      current_price_paise: { Args: never; Returns: number }
+      generate_referral_code: { Args: never; Returns: string }
+      get_admin_stats: { Args: never; Returns: Json }
+      grant_role: {
+        Args: {
+          p_role: Database["public"]["Enums"]["app_role"]
+          p_user_id: string
+        }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -809,6 +921,191 @@ export type Database = {
       }
       is_admin: { Args: never; Returns: boolean }
       is_staff_member: { Args: never; Returns: boolean }
+      price_change_preview: {
+        Args: { p_new_price_paise: number }
+        Returns: Json
+      }
+      publish_price: {
+        Args: {
+          p_effective_at: string
+          p_new_price_paise: number
+          p_note?: string
+        }
+        Returns: {
+          admin_id: string
+          created_at: string
+          effective_at: string
+          id: string
+          new_price_paise: number
+          note: string | null
+          previous_price_paise: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "price_history"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      purchase_reward: {
+        Args: {
+          p_idempotency_key?: string
+          p_quantity: number
+          p_reward_id: string
+        }
+        Returns: {
+          created_at: string
+          id: string
+          idempotency_key: string | null
+          payment_method: string
+          receipt_no: string
+          refunded_at: string | null
+          served_by: string | null
+          status: string
+          total_paise: number
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "purchases"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      redeem_px: {
+        Args: { p_idempotency_key?: string; p_px_millipx: number }
+        Returns: {
+          created_at: string
+          credit_issued_paise: number
+          id: string
+          idempotency_key: string | null
+          price_paise_per_px: number
+          price_snapshot: Json
+          px_amount_millipx: number
+          receipt_no: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "redemption_receipts"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      refund_purchase: {
+        Args: { p_purchase_id: string }
+        Returns: {
+          created_at: string
+          id: string
+          idempotency_key: string | null
+          payment_method: string
+          receipt_no: string
+          refunded_at: string | null
+          served_by: string | null
+          status: string
+          total_paise: number
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "purchases"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      request_account_deletion: { Args: never; Returns: undefined }
+      revoke_role: {
+        Args: {
+          p_role: Database["public"]["Enums"]["app_role"]
+          p_user_id: string
+        }
+        Returns: undefined
+      }
+      staff_redeem_gaming_minutes: {
+        Args: { p_minutes: number; p_user_id: string }
+        Returns: {
+          balance_minutes: number
+          total_earned_minutes: number
+          total_used_minutes: number
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "gaming_credit_wallets"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      staff_spend_store_credit: {
+        Args: {
+          p_amount_paise: number
+          p_description: string
+          p_idempotency_key?: string
+          p_user_id: string
+        }
+        Returns: {
+          created_at: string
+          id: string
+          idempotency_key: string | null
+          payment_method: string
+          receipt_no: string
+          refunded_at: string | null
+          served_by: string | null
+          status: string
+          total_paise: number
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "purchases"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      start_mining_session: {
+        Args: never
+        Returns: {
+          claimed_at: string | null
+          deadline_at: string
+          earned_millipx: number
+          earned_minutes: number
+          id: string
+          max_session_minutes: number
+          network_version: string
+          rate_millipx_per_hour: number
+          started_at: string
+          status: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "mining_sessions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      verify_referral: {
+        Args: { p_notes?: string; p_referral_id: string }
+        Returns: {
+          code_used: string
+          created_at: string
+          id: string
+          notes: string | null
+          referee_id: string
+          referrer_id: string
+          reward_granted_at: string | null
+          status: string
+          verified_at: string | null
+          verified_by: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "referrals"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
     }
     Enums: {
       app_role: "admin" | "staff" | "moderator" | "user"
