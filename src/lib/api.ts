@@ -155,8 +155,10 @@ export async function fetchReferrerProfile(referredBy: string | null) {
   return data;
 }
 
-export async function rpc(name: string, args: Record<string, unknown> = {}) {
-  const { data, error } = await supabase.rpc(name, args);
+// Dynamic RPC name — generated types restrict supabase.rpc() to a literal union,
+// so widen through unknown. SECURITY DEFINER functions enforce auth server-side.
+export async function rpc(name: string, args: Record<string, unknown> = {}): Promise<unknown> {
+  const { data, error } = await supabase.rpc(name as Parameters<typeof supabase.rpc>[0], args as never);
   if (error) throw error;
   return data;
 }
