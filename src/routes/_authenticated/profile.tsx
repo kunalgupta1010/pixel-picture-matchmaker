@@ -32,6 +32,7 @@ function ProfilePage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [roles, setRoles] = useState<string[]>([]);
 
   useEffect(() => {
     fetchProfile().then((p) => {
@@ -39,6 +40,9 @@ function ProfilePage() {
       setName(p.display_name ?? "");
     }).catch(() => {});
     fetchGamingWallet().then(setGaming).catch(() => {});
+    supabase.from("user_roles").select("role")
+      .then(({ data }) => setRoles(((data ?? []) as { role: string }[]).map((r) => r.role)))
+      .catch(() => {});
   }, []);
 
   async function saveName(e: React.FormEvent) {
@@ -127,6 +131,16 @@ function ProfilePage() {
           <Link to="/privacy" className="btn-ghost text-sm">
             Privacy
           </Link>
+          {roles.includes("admin") && (
+            <Link to="/admin" className="btn-primary text-sm">
+              Admin console
+            </Link>
+          )}
+          {(roles.includes("staff") || roles.includes("admin")) && (
+            <Link to="/staff" className="btn-primary text-sm">
+              Staff console
+            </Link>
+          )}
         </div>
       </div>
 
