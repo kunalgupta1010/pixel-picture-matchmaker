@@ -56,8 +56,8 @@ function MiningPage() {
     setBusy(true);
     setMessage(null);
     try {
-      const s = await rpc("start_mining_session");
-      setSession(s as Session);
+      const s = (await rpc("start_mining_session")) as Session | null;
+      setSession(s);
       setMessage({ kind: "ok", text: "Session started — your rate is locked in." });
     } catch (e) {
       setMessage({ kind: "err", text: e instanceof Error ? e.message : "Could not start session" });
@@ -70,9 +70,9 @@ function MiningPage() {
     setBusy(true);
     setMessage(null);
     try {
-      const s = await rpc("claim_mining_session");
+      const s = (await rpc("claim_mining_session")) as { earned_millipx: number } | null;
       setSession(null);
-      const earned = s && typeof s === "object" && "earned_millipx" in s ? (s as { earned_millipx: number }).earned_millipx : 0;
+      const earned = s?.earned_millipx ?? 0;
       setMessage({ kind: "ok", text: `Claimed ${fmtPx(earned)}! They're in your wallet.` });
       reload();
     } catch (e) {

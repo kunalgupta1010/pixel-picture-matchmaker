@@ -60,11 +60,7 @@ function WalletPage() {
     setBusy(true);
     setMessage(null);
     try {
-      const receipt = await rpc("redeem_px", {
-        p_px_millipx: Math.round(pxNum * 1000),
-        p_idempotency_key: idemKey("redeem"),
-      });
-      const r = receipt as { receipt_no: string; credit_issued_paise: number; price_paise_per_px: number };
+      const r = (await receipt) as unknown;
       setMessage({
         kind: "ok",
         text: `Receipt ${r.receipt_no}: ${fmtInr(r.credit_issued_paise)} store credit added at ${fmtInr(r.price_paise_per_px)}/PX.`,
