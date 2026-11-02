@@ -106,8 +106,7 @@ function ReferralsTab({ setMsg }: { setMsg: Msg }) {
       .select("id, code_used, status, created_at, referee:profiles!referrals_referee_id_fkey(display_name, email)")
       .order("created_at", { ascending: false })
       .limit(30)
-      .then(({ data }) => setRows((data ?? []) as ReferralRow[]))
-      .catch(() => {});
+      .then(({ data }) => setRows((data ?? []) as ReferralRow[]), () => {});
   }, []);
   useEffect(reload, [reload]);
 
@@ -234,8 +233,7 @@ function RefundsTab({ setMsg }: { setMsg: Msg }) {
       .select("id, receipt_no, total_paise, status, created_at")
       .order("created_at", { ascending: false })
       .limit(20)
-      .then(({ data }) => setRows(data ?? []))
-      .catch(() => {});
+      .then(({ data }) => setRows((data ?? []) as typeof rows), () => {});
   }, []);
   useEffect(reload, [reload]);
 
