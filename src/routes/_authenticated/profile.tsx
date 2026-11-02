@@ -40,9 +40,10 @@ function ProfilePage() {
       setName(p.display_name ?? "");
     }).catch(() => {});
     fetchGamingWallet().then(setGaming).catch(() => {});
-    supabase.from("user_roles").select("role")
-      .then(({ data }) => setRoles(((data ?? []) as { role: string }[]).map((r) => r.role)))
-      .catch(() => {});
+    supabase.from("user_roles").select("role").then(
+      ({ data }) => setRoles(((data ?? []) as { role: string }[]).map((r) => r.role)),
+      () => {},
+    );
   }, []);
 
   async function saveName(e: React.FormEvent) {

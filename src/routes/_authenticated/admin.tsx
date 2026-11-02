@@ -242,14 +242,25 @@ function SettingsTab({ setMsg }: { setMsg: Msg }) {
   );
 }
 
+type RewardRow = {
+  id: string;
+  title: string;
+  description: string | null;
+  category: string;
+  payment_type: string;
+  px_price_millipx: number | null;
+  price_paise: number | null;
+  stock: number;
+};
+
 function RewardsTab({ setMsg }: { setMsg: Msg }) {
-  const [rows, setRows] = useState<Record<string, unknown>[]>([]);
+  const [rows, setRows] = useState<RewardRow[]>([]);
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState({ title: "", description: "", category: "snack", payment_type: "px", px: "", inr: "", stock: "10" });
 
   const reload = useCallback(() => {
     supabase.from("rewards").select("*").order("created_at", { ascending: false }).limit(30)
-      .then(({ data }) => setRows((data ?? []) as Record<string, unknown>[])).catch(() => {});
+      .then(({ data }) => setRows((data ?? []) as RewardRow[]), () => {});
   }, []);
   useEffect(reload, [reload]);
 
