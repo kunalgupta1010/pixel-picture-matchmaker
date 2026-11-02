@@ -73,6 +73,27 @@ function AuthPage() {
     }
   }
 
+  async function socialSignIn(provider: "google" | "lovable") {
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const result = await lovable.auth.signInWithOAuth(provider, {
+        redirect_uri: window.location.origin,
+      });
+      if (result.error) {
+        setError(result.error.message || "Could not start sign-in");
+        setBusy(false);
+        return;
+      }
+      if (result.redirected) return; // browser is heading to the provider
+      await finish();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong");
+      setBusy(false);
+    }
+  }
+
   async function finish() {
     queryClient.clear();
     router.invalidate();
