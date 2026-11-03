@@ -26,7 +26,7 @@ const SECTIONS: [string, string[]][] = [
   [
     "2. Mining",
     [
-      "One active mining session per member at a time. The earn rate is frozen when the session starts.",
+      "One active mining session per member at a time. Daily mining earnings are capped per member.",
       "PX is credited only after you claim, and only after the session's deadline has passed. The server clock decides all times.",
       "Daily mining caps and cooldowns apply and may change with notice.",
     ],
