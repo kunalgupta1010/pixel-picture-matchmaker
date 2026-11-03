@@ -32,6 +32,7 @@ function friendly(e: unknown, fallback: string) {
   if (m.includes("COOLDOWN_ACTIVE")) return "Cooldown active — a short wait is required between sessions.";
   if (m.includes("TOO_EARLY")) return "The session just started — mine at least one minute before claiming.";
   if (m.includes("NO_ACTIVE_SESSION")) return "There is no active session to claim.";
+  if (m.includes("DAILY_CAP_REACHED")) return "You've already claimed today's PX — come back tomorrow.";
   if (m.includes("NETWORK_NOT_CONFIGURED")) return "The network isn't configured yet — please try again soon.";
   return m || fallback;
 }
@@ -68,7 +69,7 @@ function MiningPage() {
     try {
       const s = (await rpc("start_mining_session")) as Session | null;
       setSession(s);
-      setMessage({ kind: "ok", text: "Session started — your rate is locked in." });
+      setMessage({ kind: "ok", text: "Session started — claim anytime after the first minute." });
     } catch (e) {
       setMessage({ kind: "err", text: friendly(e, "Could not start session") });
     } finally {
@@ -103,6 +104,12 @@ function MiningPage() {
   const remainingToFull = session
     ? Math.max(0, session.max_session_minutes - Math.min(elapsedMin, session.max_session_minutes))
     : 0;
+  const dailyPx = config
+    ? ((config.daily_cap_minutes * config.mining_rate_millipx_per_hour) / 60 / 1000).toLocaleString(
+        "en-IN",
+        { maximumFractionDigits: 2 },
+      )
+    : null;
 
 
   return (
@@ -151,7 +158,7 @@ function MiningPage() {
             </div>
             <p className="mt-2 text-sm text-muted-foreground">
               {config
-                ? `Earn ${(config.mining_rate_millipx_per_hour / 1000).toFixed(0)} PX per hour, in sessions of up to ${fmtMinutes(config.max_session_minutes)}. The rate is frozen when you start.`
+                ? `Mine up to ${dailyPx} PX per day — sessions run up to ${fmtMinutes(config.max_session_minutes)}, and you can claim anytime after the first minute.`
                 : "Start a session to begin earning PX."}
             </p>
             <button onClick={start} disabled={busy} className="btn-primary mt-4 w-full disabled:opacity-60">

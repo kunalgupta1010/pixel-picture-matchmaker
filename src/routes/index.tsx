@@ -29,7 +29,7 @@ const FEATURES = [
   {
     icon: Pickaxe,
     title: "Mine PX while you hang out",
-    body: "Start a mining session, let it run up to the session limit, then claim your earned PX at the frozen rate.",
+    body: "Start a mining session, then claim your earned PX anytime after the first minute — up to 1 PX a day.",
   },
   {
     icon: Wallet,
