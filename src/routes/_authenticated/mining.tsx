@@ -26,6 +26,16 @@ export const Route = createFileRoute("/_authenticated/mining")({
 
 type Session = Awaited<ReturnType<typeof fetchCurrentSession>>;
 
+function friendly(e: unknown, fallback: string) {
+  const m = e instanceof Error ? e.message : "";
+  if (m.includes("SESSION_ALREADY_ACTIVE")) return "You already have an active session.";
+  if (m.includes("COOLDOWN_ACTIVE")) return "Cooldown active — a short wait is required between sessions.";
+  if (m.includes("TOO_EARLY")) return "The session just started — mine at least one minute before claiming.";
+  if (m.includes("NO_ACTIVE_SESSION")) return "There is no active session to claim.";
+  if (m.includes("NETWORK_NOT_CONFIGURED")) return "The network isn't configured yet — please try again soon.";
+  return m || fallback;
+}
+
 function useTick() {
   const [, setTick] = useState(0);
   useEffect(() => {
@@ -60,7 +70,7 @@ function MiningPage() {
       setSession(s);
       setMessage({ kind: "ok", text: "Session started — your rate is locked in." });
     } catch (e) {
-      setMessage({ kind: "err", text: e instanceof Error ? e.message : "Could not start session" });
+      setMessage({ kind: "err", text: friendly(e, "Could not start session") });
     } finally {
       setBusy(false);
     }
@@ -76,26 +86,24 @@ function MiningPage() {
       setMessage({ kind: "ok", text: `Claimed ${fmtPx(earned)}! They're in your wallet.` });
       reload();
     } catch (e) {
-      setMessage({ kind: "err", text: e instanceof Error ? e.message : "Could not claim" });
+      setMessage({ kind: "err", text: friendly(e, "Could not claim") });
     } finally {
       setBusy(false);
     }
   }
 
   const now = Date.now();
-  const deadlineMs = session ? new Date(session.deadline_at).getTime() - now : 0;
-  const canClaim = !!session && deadlineMs <= 0;
-  const elapsedMin = session ? Math.min(((now - new Date(session.started_at).getTime()) / 60000) | 0, session.max_session_minutes) : 0;
-  const liveMx = session ? (elapsedMin * session.rate_millipx_per_hour) / 60 : 0;
-  const remaining = session
-    ? Math.max(0, Math.min(session.max_session_minutes, (new Date(session.deadline_at).getTime() - now) / 60000))
+  const elapsedRaw = session ? (now - new Date(session.started_at).getTime()) / 60000 : 0;
+  const elapsedMin = session ? Math.max(0, Math.floor(elapsedRaw)) : 0;
+  const canClaim = !!session && elapsedMin >= 1;
+  const liveMx = session
+    ? (Math.min(elapsedMin, session.max_session_minutes) * session.rate_millipx_per_hour) / 60
     : 0;
-  const countdown =
-    session === null
-      ? null
-      : deadlineMs > 0
-        ? `${Math.floor(remaining / 60)}h ${Math.floor(remaining % 60)}m`
-        : "Ready";
+  const progressPct = session ? Math.min(100, (elapsedRaw / session.max_session_minutes) * 100) : 0;
+  const remainingToFull = session
+    ? Math.max(0, session.max_session_minutes - Math.min(elapsedMin, session.max_session_minutes))
+    : 0;
+
 
   return (
     <div className="space-y-5">
@@ -113,8 +121,14 @@ function MiningPage() {
               </span>
             </div>
             <p className="neon-title mt-3 text-3xl text-primary">{fmtPx(liveMx)}</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {fmtMinutes(elapsedMin)} elapsed · {countdown === "Ready" ? "claim available now" : `claim in ${countdown}`}
+            <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-muted">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-primary to-accent transition-all"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {fmtMinutes(elapsedMin)} elapsed · full session in {fmtMinutes(remainingToFull)} — claim earlier anytime
             </p>
             <button
               onClick={claim}
@@ -122,8 +136,13 @@ function MiningPage() {
               className="btn-primary mt-4 w-full disabled:opacity-50"
             >
               <Coins className="h-4 w-4" />
-              {canClaim ? (busy ? "Claiming…" : "Claim now") : `Claim unlocks at deadline (${countdown})`}
+              {!canClaim
+                ? "Mining warms up in under a minute…"
+                : busy
+                  ? "Claiming…"
+                  : `Claim ${fmtPx(liveMx)} now`}
             </button>
+
           </>
         ) : (
           <>

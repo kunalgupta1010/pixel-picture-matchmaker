@@ -15,6 +15,13 @@
       "when": 1793273417590,
       "tag": "0001_playxone_functions",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793695073355,
+      "tag": "0002_allow_early_mining_claim",
+      "breakpoints": true
     }
   ]
 }
