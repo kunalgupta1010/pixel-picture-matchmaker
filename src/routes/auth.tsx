@@ -89,7 +89,12 @@ function AuthPage() {
       if (result.redirected) return; // browser is heading to the provider
       await finish();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      const m = err instanceof Error ? err.message : "";
+      setError(
+        /popup|blocked|closed|aborted/i.test(m)
+          ? "The sign-in window didn't open. Allow pop-ups for this site (or open the app in Safari/Chrome), then try again."
+          : m || "Something went wrong",
+      );
       setBusy(false);
     }
   }

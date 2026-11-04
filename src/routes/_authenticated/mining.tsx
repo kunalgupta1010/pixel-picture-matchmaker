@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
-import { Pickaxe, Coins, Timer } from "lucide-react";
+import { Pickaxe, Coins, Timer, Flame } from "lucide-react";
 import {
   fetchCurrentSession,
   fetchMiningHistory,
@@ -51,11 +51,13 @@ function MiningPage() {
   const [config, setConfig] = useState<Awaited<ReturnType<typeof fetchNetworkConfig>> | null>(null);
   const [history, setHistory] = useState<Awaited<ReturnType<typeof fetchMiningHistory>>>([]);
   const [busy, setBusy] = useState(false);
+  const [streak, setStreak] = useState(0);
   const [message, setMessage] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
 
   const reload = useCallback(async () => {
     fetchCurrentSession().then(setSession).catch(() => {});
     fetchMiningHistory().then(setHistory).catch(() => {});
+    rpc("get_mining_streak").then((v) => setStreak(Number(v) || 0)).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -84,7 +86,12 @@ function MiningPage() {
       const s = (await rpc("claim_mining_session")) as { earned_millipx: number } | null;
       setSession(null);
       const earned = s?.earned_millipx ?? 0;
-      setMessage({ kind: "ok", text: `Claimed ${fmtPx(earned)}! They're in your wallet.` });
+      let text = `Claimed ${fmtPx(earned)}! They're in your wallet.`;
+      const streakNow = Number(await rpc("get_mining_streak")) || 0;
+      if (streakNow > 0 && streakNow % 7 === 0) {
+        text += ` ${streakNow}-day streak! ${streakNow % 14 === 0 ? "1 hour" : "30 minutes"} of free gaming added.`;
+      }
+      setMessage({ kind: "ok", text });
       reload();
     } catch (e) {
       setMessage({ kind: "err", text: friendly(e, "Could not claim") });
@@ -177,6 +184,21 @@ function MiningPage() {
           server clock decides all times.
         </p>
       )}
+
+      <div className="card-surface">
+        <div className="flex items-center justify-between">
+          <p className="flex items-center gap-2 text-sm font-medium">
+            <Flame className="h-4 w-4 text-accent" /> {streak}-day mining streak
+          </p>
+          <span className="text-xs text-muted-foreground">
+            {streak < 7 ? `${7 - streak} more day${7 - streak === 1 ? "" : "s"} to a reward` : "keep it going"}
+          </span>
+        </div>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Mine every day: day 7 earns 30 min free gaming · day 14 earns 1 hr · and every 7 days after that. Miss a day
+          and the streak restarts.
+        </p>
+      </div>
 
       <div>
         <h2 className="mb-3 font-display text-lg font-semibold">Recent claims</h2>
