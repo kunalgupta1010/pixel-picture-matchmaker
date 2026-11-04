@@ -37,3 +37,5 @@ Source spec: user upload "Build_a_complete_production-oriented_pasted.md" (2026-
 - [ ] First admin bootstrap: run grant_role SQL for the owner account after they sign up
 - [ ] Launch seed check (rewards + config rows)
 - [ ] Optional: behaviour tests for mining deadline, caps, redeem math (SQL-level)
+
+- [x] Nov 4: mining pays 1 PX/day (60-min session cap); 7/14-day streak bonus gaming minutes; streak card on Mining page
