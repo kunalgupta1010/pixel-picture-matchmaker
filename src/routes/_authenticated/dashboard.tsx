@@ -67,6 +67,12 @@ function Dashboard() {
         )
       : 0;
   const liveMx = session ? (liveMinutes * session.rate_millipx_per_hour) / 60 : 0;
+  const dailyPx = config
+    ? ((config.daily_cap_minutes * config.mining_rate_millipx_per_hour) / 60 / 1000).toLocaleString(
+        "en-IN",
+        { maximumFractionDigits: 2 },
+      )
+    : null;
 
   return (
     <div className="space-y-5">
@@ -100,7 +106,7 @@ function Dashboard() {
             <div className="flex items-center gap-2 text-sm text-accent">
               <Timer className="h-4 w-4" /> Mining in progress
             </div>
-            <span className="text-xs text-muted-foreground">Rate {(session.rate_millipx_per_hour / 1000).toFixed(0)} PX/hr</span>
+            <span className="text-xs text-muted-foreground">Earn up to {dailyPx ?? "1"} PX today</span>
           </div>
           <p className="neon-title mt-2 text-2xl">{countdown === "ready" ? "Ready to claim" : `Claim in ${countdown}`}</p>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -142,8 +148,8 @@ function Dashboard() {
       {config && (
         <p className="flex items-center gap-2 text-xs text-muted-foreground">
           <TrendingUp className="h-3.5 w-3.5 text-accent" />
-          {config.network_version} · rate {(config.mining_rate_millipx_per_hour / 1000).toFixed(0)} PX/hr · sessions up
-          to {config.max_session_minutes} min · {config.tagline}
+          {config.network_version} · up to {dailyPx} PX per day · sessions up to
+          {fmtMinutes(config.max_session_minutes)} · {config.tagline}
         </p>
       )}
     </div>

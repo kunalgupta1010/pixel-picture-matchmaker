@@ -130,9 +130,7 @@ function MiningPage() {
               <span className="flex items-center gap-2 text-accent">
                 <Timer className="h-4 w-4" /> Session active
               </span>
-              <span className="text-muted-foreground">
-                Rate {(session.rate_millipx_per_hour / 1000).toFixed(0)} PX/hr
-              </span>
+                <span className="text-muted-foreground">Earn up to {dailyPx} PX today</span>
             </div>
             <p className="neon-title mt-3 text-3xl text-primary">{fmtPx(liveMx)}</p>
             <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-muted">
