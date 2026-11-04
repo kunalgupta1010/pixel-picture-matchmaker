@@ -905,6 +905,7 @@ export type Database = {
       current_price_paise: { Args: never; Returns: number }
       generate_referral_code: { Args: never; Returns: string }
       get_admin_stats: { Args: never; Returns: Json }
+      get_mining_streak: { Args: never; Returns: number }
       grant_role: {
         Args: {
           p_role: Database["public"]["Enums"]["app_role"]
