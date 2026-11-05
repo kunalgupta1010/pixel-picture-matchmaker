@@ -1,8 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
-import { BadgeIndianRupee, Coins, Receipt } from "lucide-react";
+import { BadgeIndianRupee, Coins, QrCode, Receipt } from "lucide-react";
+import QRCode from "qrcode";
+import { supabase } from "@/integrations/supabase/client";
 import {
   fetchPxWallet,
+  fetchRewards,
   fetchAdminSettings,
   fetchCurrentPrice,
   fetchPriceHistory,
@@ -28,6 +31,17 @@ export const Route = createFileRoute("/_authenticated/wallet")({
   component: WalletPage,
 });
 
+type VoucherRow = {
+  id: string;
+  code: string;
+  kind: string;
+  px_amount_millipx: number | null;
+  reward_id: string | null;
+  quantity: number;
+  status: string;
+  expires_at: string;
+};
+
 function WalletPage() {
   const [wallet, setWallet] = useState<Awaited<ReturnType<typeof fetchPxWallet>> | null>(null);
   const [settings, setSettings] = useState<Awaited<ReturnType<typeof fetchAdminSettings>> | null>(null);
@@ -38,6 +52,24 @@ function WalletPage() {
   const [amount, setAmount] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  const [rewards, setRewards] = useState<Awaited<ReturnType<typeof fetchRewards>>>([]);
+  const [vouchers, setVouchers] = useState<VoucherRow[]>([]);
+  const [vMode, setVMode] = useState<"px" | "reward">("px");
+  const [vPx, setVPx] = useState("");
+  const [vReward, setVReward] = useState("");
+  const [vBusy, setVBusy] = useState(false);
+  const [vMsg, setVMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  const [qrUrl, setQrUrl] = useState<string | null>(null);
+
+  function loadVouchers() {
+    supabase
+      .from("redemption_vouchers")
+      .select("id, code, kind, px_amount_millipx, reward_id, quantity, status, expires_at")
+      .eq("status", "pending")
+      .order("created_at", { ascending: false })
+      .limit(5)
+      .then(({ data }) => setVouchers((data ?? []) as VoucherRow[]), () => {});
+  }
 
   const reload = useCallback(() => {
     fetchPxWallet().then(setWallet).catch(() => {});
@@ -46,6 +78,8 @@ function WalletPage() {
     fetchPriceHistory().then(setPriceRows).catch(() => {});
     fetchMyRedemptions().then(setRedemptions).catch(() => {});
     fetchPxLedger().then(setLedger).catch(() => {});
+    fetchRewards().then(setRewards).catch(() => {});
+    loadVouchers();
   }, []);
 
   useEffect(reload, [reload]);
