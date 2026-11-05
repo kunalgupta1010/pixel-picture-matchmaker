@@ -130,7 +130,7 @@ function MiningPage() {
               <span className="flex items-center gap-2 text-accent">
                 <Timer className="h-4 w-4" /> Session active
               </span>
-                <span className="text-muted-foreground">Earn up to {dailyPx} PX today</span>
+                <span className="text-muted-foreground">Earn {dailyPx} PX/day</span>
             </div>
             <p className="neon-title mt-3 text-3xl text-primary">{fmtPx(liveMx)}</p>
             <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-muted">
@@ -163,7 +163,7 @@ function MiningPage() {
             </div>
             <p className="mt-2 text-sm text-muted-foreground">
               {config
-                ? `Mine up to ${dailyPx} PX per day — sessions run up to ${fmtMinutes(config.max_session_minutes)}, and you can claim anytime after the first minute.`
+                ? `Mine ${dailyPx} PX/day — sessions run up to ${fmtMinutes(config.max_session_minutes)}, and you can claim anytime after the first minute.`
                 : "Start a session to begin earning PX."}
             </p>
             <button onClick={start} disabled={busy} className="btn-primary mt-4 w-full disabled:opacity-60">

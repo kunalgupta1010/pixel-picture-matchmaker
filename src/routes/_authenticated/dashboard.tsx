@@ -106,7 +106,7 @@ function Dashboard() {
             <div className="flex items-center gap-2 text-sm text-accent">
               <Timer className="h-4 w-4" /> Mining in progress
             </div>
-            <span className="text-xs text-muted-foreground">Earn up to {dailyPx ?? "1"} PX today</span>
+            <span className="text-xs text-muted-foreground">Earn {dailyPx ?? "1"} PX/day</span>
           </div>
           <p className="neon-title mt-2 text-2xl">{countdown === "ready" ? "Ready to claim" : `Claim in ${countdown}`}</p>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -148,7 +148,7 @@ function Dashboard() {
       {config && (
         <p className="flex items-center gap-2 text-xs text-muted-foreground">
           <TrendingUp className="h-3.5 w-3.5 text-accent" />
-          {config.network_version} · up to {dailyPx} PX per day · sessions up to
+          {config.network_version} · {dailyPx} PX/day · sessions up to
           {fmtMinutes(config.max_session_minutes)} · {config.tagline}
         </p>
       )}
