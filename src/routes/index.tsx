@@ -29,7 +29,7 @@ const FEATURES = [
   {
     icon: Pickaxe,
     title: "Mine PX while you hang out",
-    body: "Start a mining session, then claim your earned PX anytime after the first minute — up to 1 PX a day.",
+    body: "Start a mining session, then claim your earned PX anytime after the first minute — 1 PX/day.",
   },
   {
     icon: Wallet,

@@ -542,6 +542,73 @@ export type Database = {
           },
         ]
       }
+      redemption_vouchers: {
+        Row: {
+          code: string
+          created_at: string
+          expires_at: string
+          id: string
+          kind: string
+          px_amount_millipx: number | null
+          quantity: number
+          redeemed_at: string | null
+          redeemed_by: string | null
+          reward_id: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          code?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          kind: string
+          px_amount_millipx?: number | null
+          quantity?: number
+          redeemed_at?: string | null
+          redeemed_by?: string | null
+          reward_id?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          kind?: string
+          px_amount_millipx?: number | null
+          quantity?: number
+          redeemed_at?: string | null
+          redeemed_by?: string | null
+          reward_id?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "redemption_vouchers_redeemed_by_fkey"
+            columns: ["redeemed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "redemption_vouchers_reward_id_fkey"
+            columns: ["reward_id"]
+            isOneToOne: false
+            referencedRelation: "rewards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "redemption_vouchers_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       referrals: {
         Row: {
           code_used: string
@@ -1034,6 +1101,29 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "gaming_credit_wallets"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      staff_redeem_voucher: {
+        Args: { p_code: string }
+        Returns: {
+          code: string
+          created_at: string
+          expires_at: string
+          id: string
+          kind: string
+          px_amount_millipx: number | null
+          quantity: number
+          redeemed_at: string | null
+          redeemed_by: string | null
+          reward_id: string | null
+          status: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "redemption_vouchers"
           isOneToOne: true
           isSetofReturn: false
         }
