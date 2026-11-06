@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { ShieldAlert, TrendingUp, Settings, Gift, Users, BarChart3 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { fetchAdminSettings, fetchCurrentPrice, fetchPriceHistory, fmtInr, fmtPx, rpc } from "@/lib/api";
+import { fetchAdminSettings, fetchCurrentPrice, fetchPriceHistory, fmtInr, fmtMinutes, fmtPx, rpc } from "@/lib/api";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -395,21 +395,58 @@ function RolesTab({ setMsg }: { setMsg: Msg }) {
 }
 
 function StatsTab() {
-  const [stats, setStats] = useState<string | null>(null);
+  const [stats, setStats] = useState<Record<string, unknown> | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
   useEffect(() => {
     rpc("get_admin_stats")
-      .then((v) => setStats(JSON.stringify(v, null, 2)))
+      .then((v) => setStats(v as Record<string, unknown>))
       .catch((e) => setErr(e instanceof Error ? e.message : "Failed to load stats"));
   }, []);
 
   if (err) return <p className="text-sm text-destructive">{err}</p>;
   if (!stats) return <p className="text-sm text-muted-foreground">Loading…</p>;
+
+  const n = (k: string) => Number(stats[k] ?? 0);
+  const cards: { label: string; value: string }[] = [
+    { label: "Members signed up", value: String(n("total_users")) },
+    { label: "Mining today", value: String(n("daily_active_miners")) },
+    { label: "PX price", value: `${fmtInr(n("current_price_paise"))} / PX` },
+    { label: "PX mined (all time)", value: fmtPx(n("px_earned_millipx_total")) },
+    { label: "PX redeemed", value: fmtPx(n("px_redeemed_millipx_total")) },
+    { label: "Outstanding PX held", value: fmtPx(n("outstanding_px_millipx")) },
+    { label: "Exposure at current price", value: fmtInr(n("theoretical_exposure_at_current_paise")) },
+    { label: "Store-credit liability", value: fmtInr(n("issued_store_credit_liability_paise")) },
+    { label: "Store credit spent", value: fmtInr(n("store_credit_spent_paise")) },
+    { label: "PX redemptions", value: String(n("redemptions_count")) },
+    { label: "Referrals rewarded / pending", value: `${n("successful_referrals")} / ${n("pending_referrals")}` },
+    { label: "Gaming minutes outstanding", value: fmtMinutes(n("outstanding_gaming_minutes")) },
+  ];
+  const lowStock = (stats.low_stock_rewards ?? []) as { id: string; title: string; stock: number }[];
+
   return (
-    <div className="card-surface">
-      <h2 className="font-display font-semibold">Network stats</h2>
-      <pre className="mt-3 max-h-96 overflow-auto rounded-lg bg-muted p-3 text-xs">{stats}</pre>
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {cards.map((c) => (
+          <div key={c.label} className="card-surface p-3">
+            <p className="text-xs text-muted-foreground">{c.label}</p>
+            <p className="neon-title mt-1 text-lg">{c.value}</p>
+          </div>
+        ))}
+      </div>
+      {lowStock.length > 0 && (
+        <div className="card-surface">
+          <h2 className="font-display font-semibold">Low stock rewards</h2>
+          <div className="mt-2 space-y-1 text-sm">
+            {lowStock.map((r) => (
+              <div key={r.id} className="flex justify-between">
+                <span>{r.title}</span>
+                <span className="text-destructive">{r.stock} left</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

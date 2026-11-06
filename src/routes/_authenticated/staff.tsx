@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useState } from "react";
-import { ShieldAlert, Users, Gamepad2, IndianRupee, Undo2 } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ShieldAlert, Users, Gamepad2, IndianRupee, Undo2, ScanLine } from "lucide-react";
+import jsQR from "jsqr";
 import { supabase } from "@/integrations/supabase/client";
-import { fmtInr, fmtMinutes, rpc } from "@/lib/api";
+import { fmtInr, fmtMinutes, fmtPx, rpc } from "@/lib/api";
 
 export const Route = createFileRoute("/_authenticated/staff")({
   head: () => ({
@@ -18,9 +19,10 @@ export const Route = createFileRoute("/_authenticated/staff")({
   component: StaffPage,
 });
 
-type Tab = "referrals" | "gaming" | "credit" | "refunds";
+type Tab = "scan" | "referrals" | "gaming" | "credit" | "refunds";
 
 const TABS: { id: Tab; label: string; icon: typeof Users }[] = [
+  { id: "scan", label: "Scan & redeem", icon: ScanLine },
   { id: "referrals", label: "Referrals", icon: Users },
   { id: "gaming", label: "Gaming time", icon: Gamepad2 },
   { id: "credit", label: "Store credit", icon: IndianRupee },
@@ -76,6 +78,7 @@ function StaffPage() {
         ))}
       </div>
       {msg && <p className={`text-sm ${msg.kind === "ok" ? "text-accent" : "text-destructive"}`}>{msg.text}</p>}
+      {tab === "scan" && <ScanTab setMsg={setMsg} />}
       {tab === "referrals" && <ReferralsTab setMsg={setMsg} />}
       {tab === "gaming" && <GamingTab setMsg={setMsg} />}
       {tab === "credit" && <CreditTab setMsg={setMsg} />}
@@ -85,6 +88,153 @@ function StaffPage() {
 }
 
 type Msg = (m: { kind: "ok" | "err"; text: string } | null) => void;
+
+const VOUCHER_ERRORS: Record<string, string> = {
+  VOUCHER_NOT_FOUND: "Code not found — ask the member to open the QR again.",
+  VOUCHER_ALREADY_REDEEMED: "This code was already redeemed.",
+  VOUCHER_EXPIRED: "This code expired — the member must generate a new one.",
+  INSUFFICIENT_PX: "Member doesn't have enough PX for this voucher.",
+  INSUFFICIENT_STORE_CREDIT: "Member doesn't have enough store credit.",
+  OUT_OF_STOCK: "That reward is out of stock.",
+  FORBIDDEN_STAFF_ONLY: "Staff access required.",
+};
+
+function ScanTab({ setMsg }: { setMsg: Msg }) {
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<string | null>(null);
+  const [scanning, setScanning] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const rafRef = useRef<number | null>(null);
+
+  function stopScan() {
+    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    rafRef.current = null;
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    setScanning(false);
+  }
+
+  useEffect(() => {
+    if (scanning && videoRef.current && streamRef.current) {
+      videoRef.current.srcObject = streamRef.current;
+      void videoRef.current.play();
+    }
+  }, [scanning]);
+
+  // Stop the camera when the tab unmounts.
+  useEffect(() => () => stopScan(), []);
+
+  async function redeem(raw: string) {
+    const c = raw.trim().toUpperCase();
+    if (!c || busy) return;
+    setBusy(true);
+    setMsg(null);
+    setResult(null);
+    try {
+      const v = (await rpc("staff_redeem_voucher", { p_code: c })) as {
+        code: string;
+        kind: string;
+        px_amount_millipx: number | null;
+        user_id: string;
+      };
+      let who = "member";
+      const { data: p } = await supabase.from("profiles").select("display_name, email").eq("id", v.user_id).maybeSingle();
+      if (p) {
+        const row = p as { display_name: string | null; email: string | null };
+        who = row.display_name || row.email || who;
+      }
+      setResult(`✓ Redeemed ${v.kind === "px" ? fmtPx(Number(v.px_amount_millipx)) : "reward"} for ${who}.`);
+      setCode("");
+    } catch (e) {
+      const m = e instanceof Error ? e.message : "Redeem failed";
+      setMsg({ kind: "err", text: VOUCHER_ERRORS[m] ?? m });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function startScan() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      streamRef.current = stream;
+      setScanning(true);
+      const tick = () => {
+        const video = videoRef.current;
+        const canvas = canvasRef.current;
+        if (video && canvas && video.readyState >= 2 && video.videoWidth > 0) {
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+          const ctx = canvas.getContext("2d");
+          if (ctx) {
+            ctx.drawImage(video, 0, 0);
+            const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const found = jsQR(img.data, img.width, img.height);
+            if (found?.data) {
+              stopScan();
+              void redeem(found.data);
+              return;
+            }
+          }
+        }
+        rafRef.current = requestAnimationFrame(tick);
+      };
+      rafRef.current = requestAnimationFrame(tick);
+    } catch {
+      stopScan();
+      setMsg({ kind: "err", text: "Camera unavailable — type the code below instead." });
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="card-surface">
+        <h2 className="font-display font-semibold">Scan a member's QR</h2>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Point the camera at the member's voucher code — it redeems automatically.
+        </p>
+        {!scanning ? (
+          <button onClick={startScan} disabled={busy} className="btn-primary mt-3 w-full text-sm disabled:opacity-60">
+            Open camera
+          </button>
+        ) : (
+          <div className="mt-3 space-y-2">
+            <video ref={videoRef} className="w-full rounded-lg" playsInline muted />
+            <button onClick={stopScan} className="btn-ghost w-full text-sm">
+              Stop camera
+            </button>
+          </div>
+        )}
+        <canvas ref={canvasRef} className="hidden" />
+        {busy && <p className="mt-2 text-sm text-muted-foreground">Settling…</p>}
+        {result && <p className="mt-2 text-sm text-accent">{result}</p>}
+      </div>
+      <div className="card-surface">
+        <h2 className="font-display font-semibold">Type the code instead</h2>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void redeem(code);
+          }}
+          className="mt-3 flex gap-2"
+        >
+          <input
+            className="input-dark flex-1 font-mono uppercase"
+            placeholder="PXN-XXXXXX"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            required
+          />
+          <button type="submit" disabled={busy} className="btn-primary text-sm disabled:opacity-60">
+            Redeem
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
 
 async function userIdByEmail(email: string): Promise<string> {
   const { data, error } = await supabase

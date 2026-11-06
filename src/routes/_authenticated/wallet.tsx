@@ -84,6 +84,40 @@ function WalletPage() {
 
   useEffect(reload, [reload]);
 
+  const validVouchers = vouchers.filter((v) => new Date(v.expires_at) > new Date());
+  const active = validVouchers[0];
+
+  useEffect(() => {
+    if (!active) {
+      setQrUrl(null);
+      return;
+    }
+    QRCode.toDataURL(active.code, { width: 260, margin: 1 }).then(setQrUrl).catch(() => setQrUrl(null));
+  }, [active?.id]);
+
+  async function createVoucher(e: React.FormEvent) {
+    e.preventDefault();
+    setVBusy(true);
+    setVMsg(null);
+    try {
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData.user) throw new Error("Sign in first");
+      const row =
+        vMode === "px"
+          ? { user_id: userData.user.id, kind: "px", px_amount_millipx: Math.round(parseFloat(vPx) * 1000) }
+          : { user_id: userData.user.id, kind: "reward", reward_id: vReward, quantity: 1 };
+      const { error } = await supabase.from("redemption_vouchers").insert(row);
+      if (error) throw error;
+      setVPx("");
+      setVMsg({ kind: "ok", text: "QR ready — show it at the counter within 2 hours." });
+      loadVouchers();
+    } catch (e2) {
+      setVMsg({ kind: "err", text: e2 instanceof Error ? e2.message : "Could not create the QR" });
+    } finally {
+      setVBusy(false);
+    }
+  }
+
   async function redeem(e: React.FormEvent) {
     e.preventDefault();
     const pxNum = parseFloat(amount);
@@ -155,6 +189,77 @@ function WalletPage() {
         </form>
         {message && (
           <p className={`mt-2 text-sm ${message.kind === "ok" ? "text-accent" : "text-destructive"}`}>{message.text}</p>
+        )}
+      </div>
+
+      <div className="card-surface">
+        <h2 className="flex items-center gap-2 font-display font-semibold">
+          <QrCode className="h-5 w-5 text-primary" /> Spend in store — show a QR
+        </h2>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Generate a code, show it at the counter, and staff scans it to settle instantly. Codes expire in 2 hours.
+        </p>
+        <form onSubmit={createVoucher} className="mt-3 space-y-3">
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setVMode("px")}
+              className={`flex-1 rounded-lg px-3 py-1.5 text-sm ${vMode === "px" ? "bg-primary text-white" : "border border-border text-muted-foreground"}`}
+            >
+              PX amount
+            </button>
+            <button
+              type="button"
+              onClick={() => setVMode("reward")}
+              className={`flex-1 rounded-lg px-3 py-1.5 text-sm ${vMode === "reward" ? "bg-primary text-white" : "border border-border text-muted-foreground"}`}
+            >
+              A reward item
+            </button>
+          </div>
+          {vMode === "px" ? (
+            <input
+              className="input-dark"
+              type="number"
+              step="0.001"
+              min="0.001"
+              placeholder="PX to spend (e.g. 1)"
+              value={vPx}
+              onChange={(e) => setVPx(e.target.value)}
+              required
+            />
+          ) : (
+            <select className="input-dark" value={vReward} onChange={(e) => setVReward(e.target.value)} required>
+              <option value="">Pick a reward…</option>
+              {rewards.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.title} — {r.payment_type === "px" ? fmtPx(r.px_price_millipx!) : fmtInr(r.price_paise!)}
+                </option>
+              ))}
+            </select>
+          )}
+          <button type="submit" disabled={vBusy} className="btn-primary w-full text-sm disabled:opacity-60">
+            {vBusy ? "…" : "Generate QR code"}
+          </button>
+        </form>
+        {vMsg && <p className={`mt-2 text-sm ${vMsg.kind === "ok" ? "text-accent" : "text-destructive"}`}>{vMsg.text}</p>}
+        {vouchers.length > 0 && !active && (
+          <p className="mt-3 text-sm text-muted-foreground">Your last code expired — generate a new one.</p>
+        )}
+        {active && (
+          <div className="mt-4 rounded-xl border border-border bg-muted/40 p-4 text-center">
+            {qrUrl ? (
+              <img src={qrUrl} alt={`QR code ${active.code}`} className="mx-auto rounded-lg bg-white p-2" width={220} height={220} />
+            ) : (
+              <p className="text-sm">Loading QR…</p>
+            )}
+            <p className="mt-2 font-mono text-lg tracking-widest text-primary">{active.code}</p>
+            <p className="text-xs text-muted-foreground">
+              {active.kind === "px"
+                ? `Spend ${fmtPx(Number(active.px_amount_millipx))} in store`
+                : `${rewards.find((r) => r.id === active.reward_id)?.title ?? "Reward"} x${active.quantity}`}{" "}
+              · expires {new Date(active.expires_at).toLocaleTimeString()}
+            </p>
+          </div>
         )}
       </div>
 
