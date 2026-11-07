@@ -1,10 +1,16 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Pickaxe, Wallet, Gift, Gamepad2, ArrowRight, Coins } from "lucide-react";
 import { fetchNetworkConfig, fetchCurrentPrice, fmtInr } from "@/lib/api";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/")({
+  ssr: false,
+  beforeLoad: async () => {
+    const { data } = await supabase.auth.getUser();
+    if (data.user) throw redirect({ to: "/mining" });
+  },
   head: () => ({
     meta: [
       { title: "PlayXone Network — Mine PX. Track value. Play more." },
