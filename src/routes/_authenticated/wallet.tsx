@@ -102,10 +102,16 @@ function WalletPage() {
     try {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error("Sign in first");
-      const row =
+      const row: {
+        user_id: string;
+        kind: string;
+        px_amount_millipx: number | null;
+        reward_id: string | null;
+        quantity: number;
+      } =
         vMode === "px"
-          ? { user_id: userData.user.id, kind: "px", px_amount_millipx: Math.round(parseFloat(vPx) * 1000) }
-          : { user_id: userData.user.id, kind: "reward", reward_id: vReward, quantity: 1 };
+          ? { user_id: userData.user.id, kind: "px", px_amount_millipx: Math.round(parseFloat(vPx) * 1000), reward_id: null, quantity: 1 }
+          : { user_id: userData.user.id, kind: "reward", px_amount_millipx: null, reward_id: vReward, quantity: 1 };
       const { error } = await supabase.from("redemption_vouchers").insert(row);
       if (error) throw error;
       setVPx("");

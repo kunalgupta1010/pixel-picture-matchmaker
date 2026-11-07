@@ -422,7 +422,7 @@ function StatsTab() {
     { label: "Referrals rewarded / pending", value: `${n("successful_referrals")} / ${n("pending_referrals")}` },
     { label: "Gaming minutes outstanding", value: fmtMinutes(n("outstanding_gaming_minutes")) },
   ];
-  const lowStock = (stats.low_stock_rewards ?? []) as { id: string; title: string; stock: number }[];
+  const lowStock = (stats["low_stock_rewards"] ?? []) as { id: string; title: string; stock: number }[];
 
   return (
     <div className="space-y-4">
