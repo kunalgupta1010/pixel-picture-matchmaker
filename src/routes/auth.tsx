@@ -102,7 +102,7 @@ function AuthPage() {
   async function finish() {
     queryClient.clear();
     router.invalidate();
-    await navigate({ to: "/dashboard", replace: true });
+    await navigate({ to: "/mining", replace: true });
   }
 
   return (
