@@ -16,6 +16,7 @@ Source spec: user upload "Build_a_complete_production-oriented_pasted.md" (2026-
 - [x] Migration 0001: triggers + SECURITY DEFINER functions (provisioning, mining, price, redeem, purchase/refund, referrals, gaming, roles, stats, deletion)
 - [x] Email auth enabled (2026-10-31)
 - [ ] Launch seed: default network_config/admin_settings rows + labelled test rewards (run via SQL tools if missing in DB)
+- [ ] Publish initial PX price: ₹1.00 per PX (owner-confirmed)
 
 ## Phase 2 — Customer PWA frontend (done, unverified in preview)
 - [x] Design system (dark neon purple/blue, Space Grotesk + DM Sans)
