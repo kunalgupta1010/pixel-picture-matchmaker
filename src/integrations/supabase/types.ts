@@ -25,6 +25,7 @@ export type Database = {
           updated_at: string
           welcome_bonus_minutes: number
         }
+        ComputedFields: never
         Insert: {
           id?: number
           max_px_per_redemption_millipx?: number
@@ -51,15 +52,16 @@ export type Database = {
         Row: {
           actor_id: string | null
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           event_type: string
           id: string
           severity: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           event_type: string
           id?: string
           severity?: string
@@ -67,7 +69,7 @@ export type Database = {
         Update: {
           actor_id?: string | null
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           event_type?: string
           id?: string
           severity?: string
@@ -92,6 +94,7 @@ export type Database = {
           reference_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_minutes: number
           balance_after_minutes: number
@@ -128,6 +131,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           balance_minutes?: number
           total_earned_minutes?: number
@@ -166,6 +170,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           claimed_at?: string | null
           deadline_at: string
@@ -214,6 +219,7 @@ export type Database = {
           tagline: string
           terms_version: string
         }
+        ComputedFields: never
         Insert: {
           activated_at?: string
           cooldown_minutes?: number
@@ -248,6 +254,7 @@ export type Database = {
           note: string | null
           previous_price_paise: number | null
         }
+        ComputedFields: never
         Insert: {
           admin_id: string
           created_at?: string
@@ -284,12 +291,13 @@ export type Database = {
           display_name: string | null
           email: string | null
           id: string
-          notification_prefs: Json
+          notification_prefs: NonNullable<Json>
           referral_code: string
           referred_at: string | null
           referred_by: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -297,7 +305,7 @@ export type Database = {
           display_name?: string | null
           email?: string | null
           id: string
-          notification_prefs?: Json
+          notification_prefs?: NonNullable<Json>
           referral_code: string
           referred_at?: string | null
           referred_by?: string | null
@@ -310,7 +318,7 @@ export type Database = {
           display_name?: string | null
           email?: string | null
           id?: string
-          notification_prefs?: Json
+          notification_prefs?: NonNullable<Json>
           referral_code?: string
           referred_at?: string | null
           referred_by?: string | null
@@ -336,6 +344,7 @@ export type Database = {
           reward_id: string | null
           unit_price_paise: number
         }
+        ComputedFields: never
         Insert: {
           description: string
           id?: string
@@ -384,6 +393,7 @@ export type Database = {
           total_paise: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -436,6 +446,7 @@ export type Database = {
           reference_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_millipx: number
           balance_after_millipx: number
@@ -474,6 +485,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           balance_millipx?: number
           total_earned_millipx?: number
@@ -505,18 +517,19 @@ export type Database = {
           id: string
           idempotency_key: string | null
           price_paise_per_px: number
-          price_snapshot: Json
+          price_snapshot: NonNullable<Json>
           px_amount_millipx: number
           receipt_no: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           credit_issued_paise: number
           id?: string
           idempotency_key?: string | null
           price_paise_per_px: number
-          price_snapshot: Json
+          price_snapshot: NonNullable<Json>
           px_amount_millipx: number
           receipt_no: string
           user_id: string
@@ -527,7 +540,7 @@ export type Database = {
           id?: string
           idempotency_key?: string | null
           price_paise_per_px?: number
-          price_snapshot?: Json
+          price_snapshot?: NonNullable<Json>
           px_amount_millipx?: number
           receipt_no?: string
           user_id?: string
@@ -557,6 +570,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           code?: string
           created_at?: string
@@ -622,6 +636,7 @@ export type Database = {
           verified_at: string | null
           verified_by: string | null
         }
+        ComputedFields: never
         Insert: {
           code_used: string
           created_at?: string
@@ -684,6 +699,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -724,6 +740,7 @@ export type Database = {
           target_id: string | null
           target_type: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id: string
@@ -768,6 +785,7 @@ export type Database = {
           reference_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_paise: number
           balance_after_paise: number
@@ -808,6 +826,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           balance_paise?: number
           total_issued_paise?: number
@@ -840,6 +859,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           granted_by?: string | null
@@ -863,6 +883,7 @@ export type Database = {
           effective_at: string | null
           price_paise_per_px: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
@@ -925,9 +946,12 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      cancel_account_deletion: { Args: never; Returns: undefined }
+      cancel_account_deletion: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       claim_mining_session: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           claimed_at: string | null
           deadline_at: string
@@ -969,10 +993,13 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      current_price_paise: { Args: never; Returns: number }
-      generate_referral_code: { Args: never; Returns: string }
-      get_admin_stats: { Args: never; Returns: Json }
-      get_mining_streak: { Args: never; Returns: number }
+      current_price_paise: { Args: Record<PropertyKey, never>; Returns: number }
+      generate_referral_code: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      get_admin_stats: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_mining_streak: { Args: Record<PropertyKey, never>; Returns: number }
       grant_role: {
         Args: {
           p_role: Database["public"]["Enums"]["app_role"]
@@ -987,8 +1014,8 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_admin: { Args: never; Returns: boolean }
-      is_staff_member: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_staff_member: { Args: Record<PropertyKey, never>; Returns: boolean }
       price_change_preview: {
         Args: { p_new_price_paise: number }
         Returns: Json
@@ -1048,7 +1075,7 @@ export type Database = {
           id: string
           idempotency_key: string | null
           price_paise_per_px: number
-          price_snapshot: Json
+          price_snapshot: NonNullable<Json>
           px_amount_millipx: number
           receipt_no: string
           user_id: string
@@ -1081,7 +1108,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      request_account_deletion: { Args: never; Returns: undefined }
+      request_account_deletion: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       revoke_role: {
         Args: {
           p_role: Database["public"]["Enums"]["app_role"]
@@ -1155,7 +1185,7 @@ export type Database = {
         }
       }
       start_mining_session: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           claimed_at: string | null
           deadline_at: string
