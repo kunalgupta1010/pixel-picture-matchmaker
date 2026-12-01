@@ -36,6 +36,13 @@
       "when": 1793857055185,
       "tag": "0004_create_voucher_redemption",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796155072883,
+      "tag": "0005_restrict_network_config_reads",
+      "breakpoints": true
     }
   ]
 }
