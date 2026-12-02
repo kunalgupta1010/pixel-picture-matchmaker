@@ -16,7 +16,7 @@ Source spec: user upload "Build_a_complete_production-oriented_pasted.md" (2026-
 - [x] Migration 0001: triggers + SECURITY DEFINER functions (provisioning, mining, price, redeem, purchase/refund, referrals, gaming, roles, stats, deletion)
 - [x] Email auth enabled (2026-10-31)
 - [x] Launch settings: network_config/admin_settings exist; initial PX price ₹1.00 is effective
-- [ ] Seed active rewards after the owner supplies the item list, prices and stock
+- [ ] Add starter rewards using editable assumptions: 30-minute play 30 PX, soft drink 30 PX, snack pack 40 PX; ten each
 
 ## Phase 2 — Customer PWA frontend (done, unverified in preview)
 - [x] Design system (dark neon purple/blue, Space Grotesk + DM Sans)
