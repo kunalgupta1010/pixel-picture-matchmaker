@@ -36,6 +36,7 @@ Source spec: user upload "Build_a_complete_production-oriented_pasted.md" (2026-
 
 ## Remaining / verification backlog
 - [ ] End-to-end verification (partial): admin price publishing verified; signup, mining claim, redemption/QR, rewards, referral and staff flows remain unverified
+- [ ] Implement real account deletion and a public Google Play Console request page; blocked until project credits are available because the user's last credit is reserved for conversation
 - [x] First admin bootstrap: owner admin access confirmed in the admin console
 - [ ] Optional: behaviour tests for mining deadline, caps, redeem math (SQL-level)
 
